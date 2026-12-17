@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 
 class ClinicSetting extends Model
 {
@@ -206,6 +207,7 @@ class ClinicSetting extends Model
     public const DEFAULTS = [
         'clinic_name' => 'PhysioCare',
         'clinic_tagline' => 'Rehab & Home EMR',
+        'logo_path' => null,
         'clinic_description' => 'Center for Advanced Physiotherapy, Orthopedic Rehabilitation & Domiciliary Home Care.',
         'phone' => '+91 98765 43210',
         'email' => 'billing@physiocare.local',
@@ -225,6 +227,7 @@ class ClinicSetting extends Model
     protected $fillable = [
         'clinic_name',
         'clinic_tagline',
+        'logo_path',
         'clinic_description',
         'phone',
         'email',
@@ -286,5 +289,16 @@ class ClinicSetting extends Model
         $key = $this->theme ?? 'sage_ivory';
 
         return self::THEMES[$key] ?? self::THEMES['sage_ivory'];
+    }
+
+    public function logoUrl(): ?string
+    {
+        if (empty($this->logo_path) || ! Storage::disk('public')->exists($this->logo_path)) {
+            return null;
+        }
+
+        $version = $this->updated_at ? $this->updated_at->timestamp : time();
+
+        return route('brand.logo', ['v' => $version]);
     }
 }

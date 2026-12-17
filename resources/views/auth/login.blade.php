@@ -12,11 +12,7 @@
 
         <!-- Clinic Branding Header -->
         <div class="text-center space-y-2">
-            <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-tr from-brand-700 to-brand-500 flex items-center justify-center text-white shadow-lg shadow-brand-700/25">
-                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
-                </svg>
-            </div>
+            @include('layouts._logo', ['boxClass' => 'w-14 h-14 mx-auto rounded-2xl shadow-lg', 'iconClass' => 'w-8 h-8'])
             <h1 class="text-2xl font-black tracking-tight text-[#1F2C1E]">
                 {{ $clinicSettings->clinic_name }}
             </h1>

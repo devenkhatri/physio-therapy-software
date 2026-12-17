@@ -11,8 +11,10 @@ use App\Models\Service;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
 
 class SettingsController extends Controller
 {
@@ -63,13 +65,43 @@ class SettingsController extends Controller
             'theme' => ['required', Rule::in(array_keys(ClinicSetting::THEMES))],
             'footer_left_text' => ['nullable', 'string', 'max:255'],
             'footer_right_text' => ['nullable', 'string', 'max:255'],
+            'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'remove_logo' => ['nullable', 'boolean'],
         ]);
 
         $clinic = ClinicSetting::query()->first() ?? ClinicSetting::create(ClinicSetting::DEFAULTS);
-        $clinic->update($validated);
+
+        $data = collect($validated)->except(['logo', 'remove_logo'])->all();
+
+        if ($request->boolean('remove_logo') && $clinic->logo_path) {
+            Storage::disk('public')->delete($clinic->logo_path);
+            $data['logo_path'] = null;
+        }
+
+        if ($request->hasFile('logo')) {
+            if ($clinic->logo_path) {
+                Storage::disk('public')->delete($clinic->logo_path);
+            }
+            $data['logo_path'] = $request->file('logo')->store('branding', 'public');
+        }
+
+        $clinic->update($data);
         ClinicSetting::clearCache();
 
         return redirect()->route('settings.index', ['tab' => 'clinic'])
             ->with('success', 'Clinic & application settings updated successfully.');
+    }
+
+    public function brandLogo(): Response
+    {
+        $clinic = ClinicSetting::current();
+
+        if (empty($clinic->logo_path) || ! Storage::disk('public')->exists($clinic->logo_path)) {
+            abort(404);
+        }
+
+        return Storage::disk('public')->response($clinic->logo_path, null, [
+            'Cache-Control' => 'public, max-age=86400',
+        ]);
     }
 }

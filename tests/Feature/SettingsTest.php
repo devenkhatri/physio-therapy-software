@@ -9,7 +9,9 @@ use App\Models\Patient;
 use App\Models\Service;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class SettingsTest extends TestCase
@@ -300,5 +302,56 @@ class SettingsTest extends TestCase
             'current_location' => 'assigned_to_home_visit',
             'status' => 'under_maintenance',
         ]);
+    }
+
+    public function test_admin_can_upload_serve_and_remove_brand_logo(): void
+    {
+        Storage::fake('public');
+
+        $this->get(route('brand.logo'))->assertNotFound();
+
+        $file = UploadedFile::fake()->image('clinic-logo.png', 160, 160);
+
+        $this->actingAs($this->admin)->put(route('settings.clinic.update'), [
+            'clinic_name' => 'PhysioCare',
+            'clinic_tagline' => 'Rehab & Home EMR',
+            'currency_symbol' => '₹',
+            'default_session_fee' => 600.00,
+            'default_home_visit_charge' => 250.00,
+            'default_slot_duration_minutes' => 45,
+            'default_tax_percentage' => 0.00,
+            'invoice_prefix' => 'INV',
+            'theme' => 'sage_ivory',
+            'logo' => $file,
+        ])->assertRedirect(route('settings.index', ['tab' => 'clinic']));
+
+        $setting = ClinicSetting::current();
+        $this->assertNotNull($setting->logo_path);
+        Storage::disk('public')->assertExists($setting->logo_path);
+
+        $this->actingAs($this->admin)
+            ->get(route('dashboard'))
+            ->assertSee(route('brand.logo'));
+
+        $this->get(route('brand.logo'))->assertOk();
+
+        $oldPath = $setting->logo_path;
+
+        $this->actingAs($this->admin)->put(route('settings.clinic.update'), [
+            'clinic_name' => 'PhysioCare',
+            'clinic_tagline' => 'Rehab & Home EMR',
+            'currency_symbol' => '₹',
+            'default_session_fee' => 600.00,
+            'default_home_visit_charge' => 250.00,
+            'default_slot_duration_minutes' => 45,
+            'default_tax_percentage' => 0.00,
+            'invoice_prefix' => 'INV',
+            'theme' => 'sage_ivory',
+            'remove_logo' => '1',
+        ])->assertRedirect(route('settings.index', ['tab' => 'clinic']));
+
+        Storage::disk('public')->assertMissing($oldPath);
+        $this->assertNull(ClinicSetting::current()->logo_path);
+        $this->get(route('brand.logo'))->assertNotFound();
     }
 }

@@ -16,10 +16,8 @@
         <!-- Sidebar Brand Header -->
         <div class="h-16 flex items-center px-6 border-b border-[#E6DFD3] justify-between">
             <a href="{{ route('dashboard') }}" class="flex items-center space-x-3 group">
-                <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-700 to-brand-500 flex items-center justify-center text-white shadow-md shadow-brand-700/20 group-hover:scale-105 transition-transform">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
-                    </svg>
+                <div class="group-hover:scale-105 transition-transform">
+                    @include('layouts._logo', ['boxClass' => 'w-9 h-9 rounded-xl', 'iconClass' => 'w-5 h-5'])
                 </div>
                 <div>
                     <span class="text-lg font-black tracking-tight text-[#1F2C1E] flex items-center gap-1">

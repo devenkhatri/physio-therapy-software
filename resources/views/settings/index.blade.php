@@ -41,7 +41,7 @@
 
     <!-- Tab 1: Clinic & Billing Defaults -->
     @if($activeTab === 'clinic')
-        <form action="{{ route('settings.clinic.update') }}" method="POST" class="bg-[#FDFCF9] rounded-2xl border border-[#E6DFD3] shadow-xs p-6 space-y-6">
+        <form action="{{ route('settings.clinic.update') }}" method="POST" enctype="multipart/form-data" class="bg-[#FDFCF9] rounded-2xl border border-[#E6DFD3] shadow-xs p-6 space-y-6">
             @csrf
             @method('PUT')
 
@@ -52,6 +52,26 @@
                 </h2>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+                    <div class="sm:col-span-2 p-4 rounded-2xl bg-ivory-100 border border-[#E6DFD3] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-center gap-4">
+                            @include('layouts._logo', ['boxClass' => 'w-14 h-14 rounded-2xl', 'iconClass' => 'w-7 h-7'])
+                            <div>
+                                <div class="text-xs font-bold text-[#1F2C1E]">Brand Logo</div>
+                                <p class="text-[11px] text-[#6B7869] mt-0.5">Shown in the sidebar, login page, and printable invoices (PNG, JPG, WebP up to 2 MB).</p>
+                                @if($clinic->logoUrl())
+                                    <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-rose-700 mt-1.5 cursor-pointer">
+                                        <input type="checkbox" name="remove_logo" value="1" class="rounded text-rose-600 focus:ring-rose-500">
+                                        Remove current logo &amp; revert to default icon
+                                    </label>
+                                @endif
+                            </div>
+                        </div>
+
+                        <div class="shrink-0">
+                            <input type="file" name="logo" accept="image/png,image/jpeg,image/webp" class="block w-full text-xs text-[#4A5749] file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-brand-600 file:text-white hover:file:bg-brand-700 cursor-pointer">
+                        </div>
+                    </div>
+
                     <div>
                         <label class="block text-xs font-bold text-[#3C4A3A] mb-1">Clinic Name *</label>
                         <input type="text" name="clinic_name" required value="{{ old('clinic_name', $clinic->clinic_name) }}" class="w-full text-xs rounded-xl border border-[#E6DFD3] px-3 py-2.5 bg-ivory-100 focus:bg-white focus:ring-2 focus:ring-brand-500">

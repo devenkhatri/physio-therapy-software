@@ -14,6 +14,9 @@ use App\Http\Controllers\Settings\StaffController;
 use App\Http\Controllers\TreatmentSessionController;
 use Illuminate\Support\Facades\Route;
 
+// Public Brand Logo (used on login page & app shell)
+Route::get('/clinic-logo', [SettingsController::class, 'brandLogo'])->name('brand.logo');
+
 // Authentication (Guest)
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');

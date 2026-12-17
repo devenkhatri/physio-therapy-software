@@ -31,10 +31,8 @@
         <!-- Clinic Header -->
         <div class="flex flex-col sm:flex-row sm:items-start justify-between pb-6 border-b border-ivory-200 gap-4">
             <div>
-                <div class="flex items-center space-x-2">
-                    <div class="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center text-white font-black text-lg">
-                        +
-                    </div>
+                <div class="flex items-center space-x-2.5">
+                    @include('layouts._logo', ['boxClass' => 'w-9 h-9 rounded-xl', 'iconClass' => 'w-5 h-5'])
                     <span class="text-2xl font-black tracking-tight text-slate-900">
                         {{ $clinicSettings->clinic_name }}
                     </span>
