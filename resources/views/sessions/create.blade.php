@@ -229,24 +229,24 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
-                        <label class="block text-[11px] font-bold text-[#3C4A3A] mb-1">Session Fee (₹)</label>
-                        <input type="number" step="50" name="session_fee" id="sessionFee" value="{{ old('session_fee', '600.00') }}" oninput="updateTotal()" class="w-full text-xs rounded-xl border border-[#E6DFD3] px-3 py-2 bg-ivory-100 font-bold text-[#1F2C1E]">
+                        <label class="block text-[11px] font-bold text-[#3C4A3A] mb-1">Session Fee ({{ $clinicSettings->currency_symbol }})</label>
+                        <input type="number" step="50" name="session_fee" id="sessionFee" value="{{ old('session_fee', number_format((float) $clinicSettings->default_session_fee, 2, '.', '')) }}" oninput="updateTotal()" class="w-full text-xs rounded-xl border border-[#E6DFD3] px-3 py-2 bg-ivory-100 font-bold text-[#1F2C1E]">
                     </div>
 
                     <div>
-                        <label class="block text-[11px] font-bold text-brand-700 mb-1">Home Travel Charge (₹)</label>
+                        <label class="block text-[11px] font-bold text-brand-700 mb-1">Home Travel Charge ({{ $clinicSettings->currency_symbol }})</label>
                         <input type="number" step="25" name="travel_charge" id="sessionTravelCharge" value="{{ old('travel_charge', ($appointment->travel_charge ?? 0)) }}" oninput="updateTotal()" class="w-full text-xs rounded-xl border border-[#D5CBB9] px-3 py-2 bg-ivory-200 font-bold text-[#2E412C]">
                     </div>
 
                     <div>
-                        <label class="block text-[11px] font-bold text-[#3C4A3A] mb-1">Consumables / K-Tape (₹)</label>
+                        <label class="block text-[11px] font-bold text-[#3C4A3A] mb-1">Consumables / K-Tape ({{ $clinicSettings->currency_symbol }})</label>
                         <input type="number" step="10" name="consumables_amount" id="consumablesFee" value="{{ old('consumables_amount', '0.00') }}" oninput="updateTotal()" class="w-full text-xs rounded-xl border border-[#E6DFD3] px-3 py-2 bg-ivory-100 font-bold text-[#1F2C1E]">
                     </div>
                 </div>
 
                 <div class="p-3 rounded-lg bg-ivory-100 flex items-center justify-between text-xs font-bold border border-[#E6DFD3]">
                     <span class="text-[#3C4A3A]">Total Single Session Bill:</span>
-                    <span class="text-base text-brand-700 font-extrabold" id="totalAmountDisplay">₹600.00</span>
+                    <span class="text-base text-brand-700 font-extrabold" id="totalAmountDisplay">{{ $clinicSettings->currency_symbol }}{{ number_format((float) $clinicSettings->default_session_fee, 2) }}</span>
                 </div>
 
                 <!-- Collect payment now toggle -->
@@ -318,12 +318,15 @@
         vasDisplay.innerText = text;
     }
 
+    const defaultHomeCharge = @json(number_format((float) $clinicSettings->default_home_visit_charge, 2, '.', ''));
+    const currencySymbol = @json($clinicSettings->currency_symbol);
+
     function toggleTravelFee(val) {
         const input = document.getElementById('sessionTravelCharge');
         if (val === 'clinic') {
             input.value = '0.00';
         } else if (parseFloat(input.value) === 0) {
-            input.value = '250.00';
+            input.value = defaultHomeCharge;
         }
         updateTotal();
     }
@@ -333,7 +336,7 @@
         const travel = parseFloat(document.getElementById('sessionTravelCharge').value) || 0;
         const consumables = parseFloat(document.getElementById('consumablesFee').value) || 0;
         const total = fee + travel + consumables;
-        document.getElementById('totalAmountDisplay').innerText = '₹' + total.toFixed(2);
+        document.getElementById('totalAmountDisplay').innerText = currencySymbol + total.toFixed(2);
     }
 
     updateTotal();

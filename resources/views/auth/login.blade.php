@@ -3,48 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - PhysioCare Clinic Management</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        brand: {
-                            50: '#F2F6F2',
-                            100: '#E2ECE1',
-                            200: '#C5D7C3',
-                            300: '#A3BEA0',
-                            400: '#7E9F7B',
-                            500: '#62845E',
-                            600: '#4D6D4A',
-                            700: '#3C5539',
-                            800: '#2E412C',
-                            900: '#1F2C1E',
-                        },
-                        ivory: {
-                            50: '#FDFCF9',
-                            100: '#FAF7F2',
-                            200: '#F2EDE4',
-                            300: '#E6DFD3',
-                            400: '#D5CBB9',
-                            500: '#B5A893',
-                            600: '#8A7D69',
-                            700: '#63594A',
-                            800: '#423A30',
-                            900: '#25201A',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <style>
-        body { font-family: 'Plus Jakarta Sans', sans-serif; }
-    </style>
+    <title>Login - {{ $clinicSettings->clinic_name }} Clinic Management</title>
+    @include('layouts._theme')
 </head>
 <body class="h-full bg-[#FAF7F2] text-[#2B352A] flex items-center justify-center p-4">
 
@@ -58,10 +18,10 @@
                 </svg>
             </div>
             <h1 class="text-2xl font-black tracking-tight text-[#1F2C1E]">
-                Physio<span class="text-brand-600">Care</span>
+                {{ $clinicSettings->clinic_name }}
             </h1>
             <p class="text-xs font-semibold text-[#5C6B5A] uppercase tracking-wider">
-                Rehabilitation &amp; Domiciliary Home Care
+                {{ $clinicSettings->clinic_tagline }}
             </p>
         </div>
 
@@ -143,7 +103,7 @@
         </div>
 
         <div class="text-center text-[11px] text-[#7A8778]">
-            Database: <span class="font-mono text-[#3C4A3A] font-bold">physio</span> &bull; Sage Green &amp; Ivory Theme
+            Database: <span class="font-mono text-[#3C4A3A] font-bold">physio</span> &bull; {{ $clinicSettings->footer_right_text ?: $clinicSettings->themeMeta()['label'] }}
         </div>
 
     </div>

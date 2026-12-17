@@ -3,49 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'PhysioCare') - Physiotherapy &amp; Rehab Center</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        brand: {
-                            50: '#F2F6F2',
-                            100: '#E2ECE1',
-                            200: '#C5D7C3',
-                            300: '#A3BEA0',
-                            400: '#7E9F7B',
-                            500: '#62845E',
-                            600: '#4D6D4A',
-                            700: '#3C5539',
-                            800: '#2E412C',
-                            900: '#1F2C1E',
-                        },
-                        ivory: {
-                            50: '#FDFCF9',
-                            100: '#FAF7F2',
-                            200: '#F2EDE4',
-                            300: '#E6DFD3',
-                            400: '#D5CBB9',
-                            500: '#B5A893',
-                            600: '#8A7D69',
-                            700: '#63594A',
-                            800: '#423A30',
-                            900: '#25201A',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <style>
-        body { font-family: 'Plus Jakarta Sans', sans-serif; }
-    </style>
+    <title>@yield('title', $clinicSettings->clinic_name) - {{ $clinicSettings->clinic_tagline }}</title>
+    @include('layouts._theme')
 </head>
 <body class="h-full bg-[#FAF7F2] text-[#2B352A] antialiased flex flex-col md:flex-row min-h-screen">
 
@@ -64,9 +23,9 @@
                 </div>
                 <div>
                     <span class="text-lg font-black tracking-tight text-[#1F2C1E] flex items-center gap-1">
-                        Physio<span class="text-brand-600">Care</span>
+                        {{ $clinicSettings->clinic_name }}
                     </span>
-                    <span class="block text-[10px] font-bold uppercase tracking-wider text-brand-700 -mt-1">Rehab &amp; Home EMR</span>
+                    <span class="block text-[10px] font-bold uppercase tracking-wider text-brand-700 -mt-1">{{ $clinicSettings->clinic_tagline }}</span>
                 </div>
             </a>
         </div>
@@ -139,6 +98,17 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
                 </svg>
                 <span>Exercise Library</span>
+            </a>
+            @endif
+
+            <!-- Clinic & App Settings (Admin only) -->
+            @if($role === 'admin')
+            <a href="{{ route('settings.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all {{ request()->routeIs('settings.*') ? 'bg-brand-100 text-brand-800 border border-brand-300 shadow-xs' : 'text-[#4A5749] hover:text-brand-800 hover:bg-brand-50' }}">
+                <svg class="w-4 h-4 {{ request()->routeIs('settings.*') ? 'text-brand-700' : 'text-brand-500/70' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+                <span>Settings</span>
             </a>
             @endif
 
@@ -274,8 +244,8 @@
 
         <!-- Footer -->
         <footer class="bg-[#FDFCF9] border-t border-[#E6DFD3] py-4 px-6 text-xs text-[#7A8778] flex flex-col sm:flex-row justify-between items-center gap-2 mt-auto">
-            <div>PhysioCare Management Software &bull; Domiciliary Home Care &amp; Pay-Per-Session EMR</div>
-            <div>Sage Green &amp; Warm Ivory Clinical Palette</div>
+            <div>{{ $clinicSettings->footer_left_text ?: ($clinicSettings->clinic_name . ' Management Software • ' . $clinicSettings->clinic_tagline) }}</div>
+            <div>{{ $clinicSettings->footer_right_text ?: $clinicSettings->themeMeta()['label'] }}</div>
         </footer>
 
     </div>

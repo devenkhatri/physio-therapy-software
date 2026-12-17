@@ -14,6 +14,14 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
+    public const ROLES = [
+        'admin' => 'Admin (Director)',
+        'therapist' => 'Therapist (Physiotherapist)',
+        'receptionist' => 'Receptionist (Front Desk)',
+        'accountant' => 'Accountant',
+        'patient' => 'Patient',
+    ];
+
     protected $fillable = [
         'name',
         'email',

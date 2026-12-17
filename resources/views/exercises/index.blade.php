@@ -11,6 +11,19 @@
             <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Physiotherapy Exercise Library</h1>
             <p class="text-xs text-slate-500 mt-1">Standardized therapeutic exercises, instructions, precautions, and patient home care regimes.</p>
         </div>
+        @if(auth()->user()?->canPrescribeExercises())
+            <div class="flex items-center gap-2 self-start sm:self-auto">
+                <a href="{{ route('exercises.create') }}" class="inline-flex items-center px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold rounded-xl shadow-xs transition-colors">
+                    <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                    Add Exercise
+                </a>
+                @if(auth()->user()?->isAdmin())
+                    <a href="{{ route('settings.index', ['tab' => 'exercises']) }}" class="inline-flex items-center px-3.5 py-2 bg-ivory-200 hover:bg-ivory-300 text-[#3C4A3A] text-xs font-bold rounded-xl border border-[#E6DFD3] transition-colors">
+                        Manage Library
+                    </a>
+                @endif
+            </div>
+        @endif
     </div>
 
     <!-- Filters -->
@@ -20,10 +33,9 @@
                 <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Target Body Region</label>
                 <select name="target" class="w-full text-xs rounded-xl border border-ivory-300 px-3 py-2 bg-[#FAF7F2] focus:bg-white focus:ring-2 focus:ring-brand-500">
                     <option value="">All Body Regions</option>
-                    <option value="Cervical" {{ request('target') === 'Cervical' ? 'selected' : '' }}>Cervical (Neck)</option>
-                    <option value="Lumbar" {{ request('target') === 'Lumbar' ? 'selected' : '' }}>Lumbar (Lower Back &amp; Core)</option>
-                    <option value="Knee" {{ request('target') === 'Knee' ? 'selected' : '' }}>Knee &amp; Quadriceps</option>
-                    <option value="Shoulder" {{ request('target') === 'Shoulder' ? 'selected' : '' }}>Shoulder &amp; Rotator Cuff</option>
+                    @foreach($targetRegions as $region)
+                        <option value="{{ $region }}" {{ request('target') === $region ? 'selected' : '' }}>{{ $region }}</option>
+                    @endforeach
                 </select>
             </div>
 
@@ -31,10 +43,9 @@
                 <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Category</label>
                 <select name="category" class="w-full text-xs rounded-xl border border-ivory-300 px-3 py-2 bg-[#FAF7F2] focus:bg-white focus:ring-2 focus:ring-brand-500">
                     <option value="">All Categories</option>
-                    <option value="strengthening" {{ request('category') === 'strengthening' ? 'selected' : '' }}>Strengthening</option>
-                    <option value="mobility" {{ request('category') === 'mobility' ? 'selected' : '' }}>Mobility / Range of Motion</option>
-                    <option value="postural" {{ request('category') === 'postural' ? 'selected' : '' }}>Postural Correction</option>
-                    <option value="stretching" {{ request('category') === 'stretching' ? 'selected' : '' }}>Stretching</option>
+                    @foreach($categories as $value => $label)
+                        <option value="{{ $value }}" {{ request('category') === $value ? 'selected' : '' }}>{{ $label }}</option>
+                    @endforeach
                 </select>
             </div>
 
@@ -66,9 +77,16 @@
                             </span>
                             <h3 class="text-base font-extrabold text-slate-900 mt-2">{{ $exercise->name }}</h3>
                         </div>
-                        <span class="text-[10px] font-bold text-slate-500 capitalize border border-ivory-300 px-2 py-0.5 rounded bg-ivory-50">
-                            {{ $exercise->difficulty_level }}
-                        </span>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <span class="text-[10px] font-bold text-slate-500 capitalize border border-ivory-300 px-2 py-0.5 rounded bg-ivory-50">
+                                {{ $exercise->difficulty_level }}
+                            </span>
+                            @if(auth()->user()?->canPrescribeExercises())
+                                <a href="{{ route('exercises.edit', $exercise) }}" class="text-[10px] font-bold text-brand-700 hover:text-brand-900 border border-brand-200 bg-brand-50 px-2 py-0.5 rounded transition-colors">
+                                    Edit
+                                </a>
+                            @endif
+                        </div>
                     </div>
 
                     <div class="mt-3 text-xs text-slate-600 space-y-2">

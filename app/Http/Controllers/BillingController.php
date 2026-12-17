@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ClinicSetting;
 use App\Models\Invoice;
 use App\Models\Package;
 use App\Models\Patient;
@@ -89,8 +90,9 @@ class BillingController extends Controller
             ]);
 
             // Create invoice
+            $clinic = ClinicSetting::current();
             $count = Invoice::whereDate('invoice_date', Carbon::today())->count() + 1;
-            $invoiceNo = sprintf('INV-%s-%03d', Carbon::today()->format('Ymd'), $count);
+            $invoiceNo = sprintf('%s-%s-%03d', $clinic->invoice_prefix, Carbon::today()->format('Ymd'), $count);
 
             $invoice = Invoice::create([
                 'invoice_no' => $invoiceNo,

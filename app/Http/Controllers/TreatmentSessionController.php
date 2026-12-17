@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Appointment;
+use App\Models\ClinicSetting;
 use App\Models\Invoice;
 use App\Models\Patient;
 use App\Models\PatientPackage;
@@ -108,8 +109,9 @@ class TreatmentSessionController extends Controller
                 $session = TreatmentSession::create($sessionData);
             } else {
                 // 2. If BILL PER SESSION
-                $sessionFee = (float) ($request->input('session_fee') ?? 600.00);
-                $travelCharge = (float) ($request->input('travel_charge') ?? ($validated['service_location'] === 'home_visit' ? 250.00 : 0.00));
+                $clinic = ClinicSetting::current();
+                $sessionFee = (float) ($request->input('session_fee') ?? $clinic->default_session_fee);
+                $travelCharge = (float) ($request->input('travel_charge') ?? ($validated['service_location'] === 'home_visit' ? $clinic->default_home_visit_charge : 0.00));
                 $consumables = (float) ($request->input('consumables_amount') ?? 0.00);
                 $total = $sessionFee + $travelCharge + $consumables;
 
@@ -120,7 +122,7 @@ class TreatmentSessionController extends Controller
 
                 // Auto-generate Single Session Invoice
                 $invoiceCount = Invoice::whereDate('invoice_date', Carbon::today())->count() + 1;
-                $invoiceNo = sprintf('INV-%s-%03d', Carbon::today()->format('Ymd'), $invoiceCount);
+                $invoiceNo = sprintf('%s-%s-%03d', $clinic->invoice_prefix, Carbon::today()->format('Ymd'), $invoiceCount);
 
                 $invoice = Invoice::create([
                     'invoice_no' => $invoiceNo,

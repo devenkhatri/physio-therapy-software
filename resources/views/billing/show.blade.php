@@ -36,14 +36,19 @@
                         +
                     </div>
                     <span class="text-2xl font-black tracking-tight text-slate-900">
-                        Physio<span class="text-brand-600">Care</span>
+                        {{ $clinicSettings->clinic_name }}
                     </span>
                 </div>
                 <p class="text-xs text-slate-500 mt-1 max-w-sm">
-                    Center for Advanced Physiotherapy, Orthopedic Rehabilitation &amp; Domiciliary Home Care.
+                    {{ $clinicSettings->clinic_description }}
                 </p>
                 <div class="text-[11px] text-slate-400 mt-2 font-medium">
-                    Phone: +91 98765 43210 &bull; Email: billing@physiocare.local
+                    @if($clinicSettings->phone) Phone: {{ $clinicSettings->phone }} @endif
+                    @if($clinicSettings->phone && $clinicSettings->email) &bull; @endif
+                    @if($clinicSettings->email) Email: {{ $clinicSettings->email }} @endif
+                    @if($clinicSettings->address)
+                        <div class="mt-0.5">{{ $clinicSettings->address }}</div>
+                    @endif
                 </div>
             </div>
 
@@ -232,6 +237,12 @@
                         </button>
                     </div>
                 </form>
+            </div>
+        @endif
+
+        @if($clinicSettings->invoice_footer_note)
+            <div class="pt-4 border-t border-ivory-200 text-center text-[11px] text-slate-500 italic">
+                {{ $clinicSettings->invoice_footer_note }}
             </div>
         @endif
 
