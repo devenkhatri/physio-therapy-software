@@ -43,12 +43,14 @@ COPY --from=frontend /app/public/build ./public/build
 # Install production PHP dependencies
 RUN composer install --no-dev --optimize-autoloader --no-interaction
 
-# Copy PHP settings and configure PHP-FPM to preserve runtime env vars
+# Copy PHP settings and configure PHP-FPM to preserve runtime env vars and forward worker logs
 COPY docker/php/local.ini /usr/local/etc/php/conf.d/local.ini
 RUN { \
         echo "[www]"; \
         echo "listen = 127.0.0.1:9000"; \
         echo "clear_env = no"; \
+        echo "catch_workers_output = yes"; \
+        echo "decorate_workers_output = no"; \
     } > /usr/local/etc/php-fpm.d/zz-vercel.conf
 
 # Configure Nginx template (PORT is substituted at container boot)
@@ -106,11 +108,22 @@ RUN mkdir -p /var/www/storage/framework/cache/data \
         echo 'set -e'; \
         echo 'cd /var/www'; \
         echo 'PORT="${PORT:-80}"'; \
+        echo 'export LOG_CHANNEL="${LOG_CHANNEL:-stderr}"'; \
         echo 'sed "s/__PORT__/${PORT}/g" /etc/nginx/http.d/default.conf.template > /etc/nginx/http.d/default.conf'; \
-        echo 'mkdir -p /var/www/storage/framework/cache/data /var/www/storage/framework/sessions /var/www/storage/framework/views /var/www/storage/logs /var/www/bootstrap/cache'; \
+        echo 'mkdir -p /var/www/storage/framework/cache/data /var/www/storage/framework/sessions /var/www/storage/framework/views /var/www/storage/logs /var/www/bootstrap/cache /var/www/database'; \
+        echo 'if [ -f /var/www/.env ] && grep -q "^APP_KEY=$" /var/www/.env && [ -z "${APP_KEY:-}" ]; then php artisan key:generate --force --no-interaction; fi'; \
+        echo 'if [ -z "${APP_KEY:-}" ] && { [ ! -f /var/www/.env ] || grep -q "^APP_KEY=$" /var/www/.env; }; then'; \
+        echo '    echo "ERROR: APP_KEY is not set. Configure APP_KEY in Vercel Project Settings -> Environment Variables." >&2'; \
+        echo 'fi'; \
+        echo 'if [ "${DB_CONNECTION:-sqlite}" = "sqlite" ]; then'; \
+        echo '    SQLITE_PATH="${DB_DATABASE:-/var/www/database/database.sqlite}"'; \
+        echo '    mkdir -p "$(dirname "$SQLITE_PATH")"'; \
+        echo '    touch "$SQLITE_PATH"'; \
+        echo '    chown -R www-data:www-data "$(dirname "$SQLITE_PATH")"'; \
+        echo '    chmod 664 "$SQLITE_PATH"'; \
+        echo 'fi'; \
         echo 'chown -R www-data:www-data /var/www/storage /var/www/bootstrap/cache'; \
         echo 'chmod -R 775 /var/www/storage /var/www/bootstrap/cache'; \
-        echo 'if [ -f /var/www/.env ] && grep -q "^APP_KEY=$" /var/www/.env && [ -z "${APP_KEY:-}" ]; then php artisan key:generate --force --no-interaction; fi'; \
         echo '[ -L /var/www/public/storage ] || php artisan storage:link --quiet || true'; \
         echo 'if [ "${RUN_MIGRATIONS_ON_BOOT:-true}" = "true" ]; then'; \
         echo '    if php artisan migrate --force --no-interaction; then'; \
@@ -119,6 +132,7 @@ RUN mkdir -p /var/www/storage/framework/cache/data \
         echo '    else'; \
         echo '        echo "Warning: database migration skipped or failed on startup" >&2'; \
         echo '    fi'; \
+        echo '    if [ "${DB_CONNECTION:-sqlite}" = "sqlite" ]; then chown -R www-data:www-data "$(dirname "${DB_DATABASE:-/var/www/database/database.sqlite}")"; fi'; \
         echo 'fi'; \
         echo 'php-fpm -D'; \
         echo 'exec nginx -g "daemon off;"'; \

@@ -198,6 +198,48 @@ chmod -R 775 storage bootstrap/cache
 
 ---
 
+### Option C: Deploying on Vercel (Container Runtime)
+
+This repository includes [`Dockerfile.vercel`](Dockerfile.vercel) at the project root so Vercel builds and runs the application on its **Container Runtime** (Nginx + PHP 8.3-FPM) instead of framework auto-detection.
+
+#### 1. Import Project on Vercel
+1. Push your repository to GitHub/GitLab/Bitbucket and import it in the Vercel dashboard.
+2. Leave **Root Directory** at `.` so Vercel detects `Dockerfile.vercel` automatically.
+
+#### 2. Configure Environment Variables
+In **Vercel Project Settings → Environment Variables**, configure:
+
+| Variable | Recommended Value | Notes |
+| :--- | :--- | :--- |
+| `APP_KEY` | `base64:...` | **Required.** Generate one locally with `php artisan key:generate --show`. Without this, requests will fail with HTTP `500`. |
+| `APP_ENV` | `production` | Sets Laravel runtime environment. |
+| `APP_DEBUG` | `false` | Set to `true` temporarily only when troubleshooting. |
+| `APP_URL` | `https://your-domain.vercel.app` | Your production or custom Vercel URL. |
+| `LOG_CHANNEL` | `stderr` | Set by default in `Dockerfile.vercel` so Laravel exceptions appear in **Vercel Runtime Logs**. |
+| `DB_CONNECTION` | `mysql` or `pgsql` | External managed database (e.g., MySQL, Neon/Postgres, Supabase). |
+| `DB_HOST` | `<db-host>` | Database host (or use `DB_URL` instead of separate `DB_*` fields). |
+| `DB_PORT` | `3306` / `5432` | `3306` for MySQL, `5432` for PostgreSQL. |
+| `DB_DATABASE` | `<db-name>` | Target database name. |
+| `DB_USERNAME` | `<db-user>` | Database username. |
+| `DB_PASSWORD` | `<db-password>` | Database password. |
+| `SESSION_DRIVER` | `database` | Uses the `sessions` table in your configured database (or set `cookie` for stateless sessions). |
+| `CACHE_STORE` | `database` | Uses the `cache` table in your configured database. |
+| `RUN_MIGRATIONS_ON_BOOT` | `true` | Optional (`true` by default). Automatically runs `migrate --force` and seeds demo users once if `users` is empty. |
+
+> **Note on Ephemeral Storage:** Vercel containers do not have persistent local disks. Always attach an external MySQL or PostgreSQL database for persistent data (if `DB_CONNECTION` is omitted, it falls back to local SQLite inside the container, which resets on cold starts). Similarly, uploaded brand logos stored on local disk do not persist across container restarts unless backed by external object storage.
+
+#### 3. Startup Behavior & Troubleshooting
+On container boot, `Dockerfile.vercel` automatically:
+* Configures Nginx to listen on Vercel's `$PORT` (default `80`) and forwards `X-Forwarded-Proto: https` to PHP-FPM.
+* Sets `LOG_CHANNEL=stderr` and `catch_workers_output = yes` so PHP/Laravel errors stream directly to **Vercel → Logs (Runtime Logs)**.
+* Runs `php artisan migrate --force` and seeds initial data (`php artisan db:seed --force`) only when the `users` table has `0` rows.
+
+If you encounter a `500` error after deploying:
+1. Check **Vercel → Logs → Runtime Logs** for the exact Laravel exception or `ERROR: APP_KEY is not set` message.
+2. Confirm `APP_KEY` is set and valid (`base64:...`) and your database accepts connections from Vercel's IP/SSL configuration (for TLS MySQL/Postgres, set `MYSQL_ATTR_SSL_CA` or `DB_SSLMODE=require` as required by your provider).
+
+---
+
 ## Running Automated Tests
 
 The application includes a complete PHPUnit test suite covering authentication, patient creation, home-visit appointments, billing calculations, and role-based permissions:
