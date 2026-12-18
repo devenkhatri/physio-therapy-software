@@ -104,11 +104,22 @@ RUN mkdir -p /var/www/storage/framework/cache/data \
     && { \
         echo '#!/bin/sh'; \
         echo 'set -e'; \
+        echo 'cd /var/www'; \
         echo 'PORT="${PORT:-80}"'; \
         echo 'sed "s/__PORT__/${PORT}/g" /etc/nginx/http.d/default.conf.template > /etc/nginx/http.d/default.conf'; \
         echo 'mkdir -p /var/www/storage/framework/cache/data /var/www/storage/framework/sessions /var/www/storage/framework/views /var/www/storage/logs /var/www/bootstrap/cache'; \
         echo 'chown -R www-data:www-data /var/www/storage /var/www/bootstrap/cache'; \
         echo 'chmod -R 775 /var/www/storage /var/www/bootstrap/cache'; \
+        echo 'if [ -f /var/www/.env ] && grep -q "^APP_KEY=$" /var/www/.env && [ -z "${APP_KEY:-}" ]; then php artisan key:generate --force --no-interaction; fi'; \
+        echo '[ -L /var/www/public/storage ] || php artisan storage:link --quiet || true'; \
+        echo 'if [ "${RUN_MIGRATIONS_ON_BOOT:-true}" = "true" ]; then'; \
+        echo '    if php artisan migrate --force --no-interaction; then'; \
+        echo '        USER_COUNT=$(php -r "require \"vendor/autoload.php\"; \$app = require \"bootstrap/app.php\"; \$app->make(Illuminate\\Contracts\\Console\\Kernel::class)->bootstrap(); echo App\\Models\\User::count();" 2>/dev/null || echo "")'; \
+        echo '        if [ "$USER_COUNT" = "0" ]; then php artisan db:seed --force --no-interaction; fi'; \
+        echo '    else'; \
+        echo '        echo "Warning: database migration skipped or failed on startup" >&2'; \
+        echo '    fi'; \
+        echo 'fi'; \
         echo 'php-fpm -D'; \
         echo 'exec nginx -g "daemon off;"'; \
     } > /usr/local/bin/vercel-entrypoint.sh \
